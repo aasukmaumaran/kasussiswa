@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d32">
+  <meta name="description" content="Sistem Administrasi Kasus Siswa">
+  <title>Administrasi Kasus Siswa</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==========================================
+       HALAMAN LOGIN
+       ========================================== -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-logo-wrap" style="margin-bottom: 14px;">
+        <img 
+          src="TEMPEL_KODE_DATA_IMAGE_BASE64_LOGO_DI_SINI" 
+          alt="Logo SMAN 4 Tasikmalaya" 
+          style="width: 72px; height: 72px; object-fit: contain; display: block;"
+        >
+      </div>
+      <p class="eyebrow">KESISWAAN SMAN 4 TASIKMALAYA</p>
+      <h1>Administrasi Kasus Siswa</h1>
+      <p class="muted">
+        Silakan masuk menggunakan akun Anda untuk mengakses sistem administrasi kasus siswa.
+      </p>
+
+      <form id="loginForm" autocomplete="off">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          placeholder="Masukkan username"
+          required
+          autofocus
+        >
+
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input
+            type="password"
+            id="password"
+            placeholder="Masukkan password"
+            required
+          >
+          <button
+            type="button"
+            id="togglePassword"
+            class="password-toggle"
+            aria-label="Tampilkan password"
+          >
+            <svg id="eyeIcon" viewBox="0 0 24 24">
+              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="loginError" class="error"></div>
+
+        <button type="submit" class="btn primary full">
+          Masuk ke Sistem
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==========================================
+       APLIKASI UTAMA
+       ========================================== -->
+  <div id="appView" class="app hidden">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="side-brand">
+        <div class="brand-mark small">AS</div>
+        <div>
+          <b>Penanganan Kasus</b>
+          <small>SMAN 4 Tasikmalaya</small>
+        </div>
+      </div>
+
+      <!-- MENU NAVIGASI -->
+      <nav>
+        <button type="button" class="nav-item active" data-page="dashboard">
+          <span>📊</span>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-item" data-page="cases">
+          <span>📋</span>
+          <span>Data Kasus</span>
+        </button>
+
+        <button type="button" class="nav-item" data-page="students">
+          <span>👨‍🎓</span>
+          <span>Data Siswa</span>
+        </button>
+
+        <button type="button" class="nav-item admin-only hidden" data-page="users">
+          <span>🔐</span>
+          <span>Pengguna</span>
+        </button>
+      </nav>
+
+      <!-- PROFIL PENGGUNA -->
+      <div class="side-bottom">
+        <div class="profile-name" id="profileName">Pengguna</div>
+        <div class="profile-role" id="profileRole">Guru BK</div>
+
+        <button type="button" class="nav-item" id="openPwdModalBtn">
+          <span>🔑</span>
+          <span>Ganti Password</span>
+        </button>
+
+        <button type="button" class="nav-item" id="logoutBtn">
+          <span>🚪</span>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+
+    <!-- KONTEN UTAMA -->
+    <main class="main">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="menuBtn"
+          aria-label="Menu"
+        >
+          ☰
+        </button>
+
+        <h2 id="pageTitle">Dashboard</h2>
+
+        <div class="top-spacer"></div>
+
+        <span class="online-dot"></span>
+        <span class="small-text muted">Sistem Aktif</span>
+      </header>
+
+
+      <!-- ==========================================
+           HALAMAN 1: DASHBOARD
+           ========================================== -->
+      <section id="dashboardPage" class="page">
+        <div class="welcome">
+          <div>
+            <p class="eyebrow light" style="font-size: 15px; letter-spacing: 1.5px; margin-bottom: 6px;">KESISWAAN SMAN 4 TASIKMALAYA</p>
+            <h1>Selamat Datang</h1>
+            <p>Sistem administrasi, pencatatan, dan pemantauan kasus siswa.</p>
+          </div>
+          <div class="welcome-icon">📚</div>
+        </div>
+
+        <!-- STATISTIK -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Total Kasus</span>
+            <strong id="statCases">0</strong>
+            <small>Seluruh kasus tercatat</small>
+          </div>
+
+          <div class="stat-card">
+            <span>Total Siswa</span>
+            <strong id="statStudents">0</strong>
+            <small>Data siswa terdaftar</small>
+          </div>
+
+          <div class="stat-card">
+            <span>Kasus Bulan Ini</span>
+            <strong id="statMonth">0</strong>
+            <small>Tercatat pada bulan berjalan</small>
+          </div>
+        </div>
+
+        <!-- GRAFIK KATEGORI -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Ringkasan Kategori Kasus</h3>
+              <p class="muted">Distribusi kasus berdasarkan kategori terbanyak</p>
+            </div>
+            <button type="button" class="btn secondary" data-goto="cases">
+              Lihat Semua Kasus →
+            </button>
+          </div>
+
+          <div id="categoryChart" class="category-list">
+            <div class="empty">Memuat data...</div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==========================================
+           HALAMAN 2: DATA KASUS
+           ========================================== -->
+      <section id="casesPage" class="page hidden">
+        <div class="toolbar">
+          <div>
+            <h3>Data Kasus Siswa</h3>
+            <p class="muted">Pencatatan dan pengelolaan kronologi serta penyelesaian kasus</p>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn secondary" id="exportPdfBtn">
+              🖨️ Cetak Rekap PDF
+            </button>
+            <button type="button" class="btn primary" id="addCaseBtn">
+              + Tambah Kasus
+            </button>
+          </div>
+        </div>
+
+        <!-- FILTER KASUS -->
+        <div class="filterbar">
+          <input
+            type="search"
+            id="caseSearch"
+            placeholder="Cari nama, NIS, kelas, wali..."
+          >
+
+          <select id="categoryFilter">
+            <option value="">Semua Kategori</option>
+            <option value="Kedisiplinan">Kedisiplinan</option>
+            <option value="Akademik">Akademik</option>
+            <option value="Perundungan (Bullying)">Perundungan (Bullying)</option>
+            <option value="Kehadiran / Absensi">Kehadiran / Absensi</option>
+            <option value="Konflik Sosial">Konflik Sosial</option>
+            <option value="Konseling Pribadi">Konseling Pribadi</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+
+          <input type="date" id="dateFrom" title="Dari Tanggal">
+          <input type="date" id="dateTo" title="Sampai Tanggal">
+
+          <button type="button" class="btn secondary" id="filterBtn">
+            Filter
+          </button>
+        </div>
+
+        <!-- TABEL KASUS -->
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Nama Siswa</th>
+                  <th>NIS</th>
+                  <th>Kelas</th>
+                  <th>Kategori</th>
+                  <th>Dibuat Oleh</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="caseTable">
+                <tr>
+                  <td colspan="7" class="empty">Belum ada data kasus.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==========================================
+           HALAMAN 3: DATA SISWA
+           ========================================== -->
+      <section id="studentsPage" class="page hidden">
+        <div class="toolbar">
+          <div>
+            <h3>Database Siswa</h3>
+            <p class="muted">Daftar induk siswa aktif dalam sistem</p>
+          </div>
+          <span class="pill" id="studentCount">0 siswa</span>
+        </div>
+
+        <div class="student-search-box">
+          <input
+            type="search"
+            id="studentSearch"
+            placeholder="Cari nama, NIS, atau kelas siswa..."
+          >
+        </div>
+
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>NIS</th>
+                  <th>Nama Siswa</th>
+                  <th>Kelas</th>
+                </tr>
+              </thead>
+              <tbody id="studentTable">
+                <tr>
+                  <td colspan="4" class="empty">Belum ada data siswa.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==========================================
+           HALAMAN 4: MANAJEMEN PENGGUNA (ADMIN)
+           ========================================== -->
+      <section id="usersPage" class="page hidden admin-only">
+        <div class="toolbar">
+          <div>
+            <h3>Manajemen Pengguna</h3>
+            <p class="muted">Kelola akun administrator dan Guru BK pencatat kasus</p>
+          </div>
+        </div>
+
+        <!-- FORM TAMBAH PENGGUNA -->
+        <div class="panel form-panel">
+          <h3>Buat Akun Baru</h3>
+          <div class="form-grid">
+            <div>
+              <label for="newUsername">Username</label>
+              <input
+                type="text"
+                id="newUsername"
+                placeholder="Contoh: guru_bk1"
+              >
+            </div>
+
+            <div>
+              <label for="newPassword">Password (min. 8 karakter)</label>
+              <input
+                type="password"
+                id="newPassword"
+                placeholder="Masukkan password"
+              >
+            </div>
+
+            <div>
+              <label for="newRole">Hak Akses (Role)</label>
+              <select id="newRole">
+                <option value="USER">Guru BK (USER)</option>
+                <option value="ADMIN">Administrator (ADMIN)</option>
+              </select>
+            </div>
+
+            <div style="display:flex; align-items:flex-end;">
+              <button type="button" class="btn primary" id="createUserBtn" style="width:100%;">
+                + Buat Akun
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABEL PENGGUNA -->
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Hak Akses</th>
+                  <th>Status</th>
+                  <th>Tanggal Dibuat</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="userTable">
+                <tr>
+                  <td colspan="5" class="empty">Memuat data pengguna...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+  <!-- ==========================================
+       MODAL TAMBAH / EDIT KASUS
+       ========================================== -->
+  <div id="caseModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">FORMULIR KASUS</p>
+          <h2 id="modalTitle">Tambah Kasus</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeModal" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="caseForm">
+        <input type="hidden" id="caseId">
+        <input type="hidden" id="caseCreatedBy">
+        <input type="hidden" id="caseCreatedAt">
+
+        <div class="form-grid">
+          <!-- Cari Siswa (Autocomplete) -->
+          <div class="wide" style="position:relative;">
+            <label for="studentLookup">Cari Nama / NIS Siswa *</label>
+            <input
+              type="text"
+              id="studentLookup"
+              placeholder="Ketik nama atau NIS siswa..."
+              autocomplete="off"
+            >
+            <div id="studentResults" class="student-results hidden"></div>
+          </div>
+
+          <!-- Dropdown Cadangan Siswa -->
+          <div class="wide">
+            <label for="fStudent">Atau Pilih dari Daftar Siswa *</label>
+            <select id="fStudent">
+              <option value="">Pilih nama siswa</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fNis">NIS</label>
+            <input type="text" id="fNis" readonly placeholder="Otomatis terisi">
+          </div>
+
+          <div>
+            <label for="fKelas">Kelas</label>
+            <input type="text" id="fKelas" readonly placeholder="Otomatis terisi">
+          </div>
+
+          <div>
+            <label for="fTanggal">Tanggal Kejadian *</label>
+            <input type="date" id="fTanggal" required>
+          </div>
+
+          <div>
+            <label for="fKategori">Kategori Kasus *</label>
+            <select id="fKategori" required>
+              <option value="">Pilih kategori</option>
+              <option value="Kedisiplinan">Kedisiplinan</option>
+              <option value="Akademik">Akademik</option>
+              <option value="Perundungan (Bullying)">Perundungan (Bullying)</option>
+              <option value="Kehadiran / Absensi">Kehadiran / Absensi</option>
+              <option value="Konflik Sosial">Konflik Sosial</option>
+              <option value="Konseling Pribadi">Konseling Pribadi</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fWali">Wali Kelas</label>
+            <input type="text" id="fWali" placeholder="Nama wali kelas">
+          </div>
+
+          <div>
+            <label for="fPihak">Pihak Terlibat</label>
+            <input type="text" id="fPihak" placeholder="Siswa lain / guru / orang tua">
+          </div>
+
+          <div class="wide">
+            <label for="fKronologi">Kronologi Kejadian *</label>
+            <textarea id="fKronologi" required placeholder="Jelaskan kronologi kejadian secara rinci..."></textarea>
+          </div>
+
+          <div class="wide">
+            <label for="fTindakan">Tindakan yang Diambil</label>
+            <textarea id="fTindakan" placeholder="Langkah penanganan / pembinaan awal..."></textarea>
+          </div>
+
+          <div>
+            <label for="fResolusi">Resolusi / Hasil Akhir</label>
+            <textarea id="fResolusi" placeholder="Kesepakatan atau status penyelesaian..."></textarea>
+          </div>
+
+          <div>
+            <label for="fKeterangan">Keterangan Tambahan</label>
+            <textarea id="fKeterangan" placeholder="Catatan tambahan (opsional)..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn secondary" id="cancelModal">Batal</button>
+          <button type="submit" class="btn primary">Simpan Kasus</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==========================================
+       MODAL GANTI PASSWORD
+       ========================================== -->
+  <div id="pwdModal" class="modal hidden">
+    <div class="modal-card" style="width:min(440px, 100%);">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">KEAMANAN AKUN</p>
+          <h2>Ganti Password</h2>
+        </div>
+               <button type="button" class="icon-btn" id="closePwdModal" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="pwdForm">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <label for="oldPwd">Password Lama</label>
+            <div class="password-wrap">
+              <input type="password" id="oldPwd" required placeholder="Masukkan password saat ini">
+              <button type="button" class="password-toggle" data-toggle-pwd="oldPwd" aria-label="Tampilkan password">
+                <svg viewBox="0 0 24 24">
+                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="newPwd">Password Baru (min. 8 karakter)</label>
+            <div class="password-wrap">
+              <input type="password" id="newPwd" required placeholder="Masukkan password baru">
+              <button type="button" class="password-toggle" data-toggle-pwd="newPwd" aria-label="Tampilkan password">
+                <svg viewBox="0 0 24 24">
+                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="confirmPwd">Konfirmasi Password Baru</label>
+            <div class="password-wrap">
+              <input type="password" id="confirmPwd" required placeholder="Ulangi password baru">
+              <button type="button" class="password-toggle" data-toggle-pwd="confirmPwd" aria-label="Tampilkan password">
+                <svg viewBox="0 0 24 24">
+                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn secondary" id="cancelPwdModal">Batal</button>
+          <button type="submit" class="btn primary">Perbarui Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       NOTIFIKASI TOAST
+       ========================================== -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ==========================================
+       SCRIPT & DATABASE SUPABASE
+       ========================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+s
